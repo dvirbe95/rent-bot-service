@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Router, CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { AuthService } from '../services/auth.service';
+import { Observable, map, take } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -14,12 +15,19 @@ export class AuthGuard implements CanActivate {
   canActivate(
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot
-  ): boolean {
-    if (this.authService.isAuthenticated()) {
-      return true;
-    }
+  ): Observable<boolean> | boolean {
+    // אנחנו משתמשים ב-Observable כדי לוודא שאנחנו בודקים את הערך הכי עדכני
+    return this.authService.currentUser.pipe(
+      take(1),
+      map(user => {
+        if (user && this.authService.token) {
+          return true;
+        }
 
-    this.router.navigate(['/login'], { queryParams: { returnUrl: state.url } });
-    return false;
+        // אם לא מחובר, נשלח ללוגין
+        this.router.navigate(['/login'], { queryParams: { returnUrl: state.url } });
+        return false;
+      })
+    );
   }
 }

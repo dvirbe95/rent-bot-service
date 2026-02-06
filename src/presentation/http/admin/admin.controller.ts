@@ -27,6 +27,22 @@ export class AdminController {
         try {
             this.checkAdmin(req);
             const { email, password, name, role, phone } = req.body;
+
+            // בדיקה אם המשתמש כבר קיים לפי אימייל
+            const existingByEmail = await this.userRepo.findByEmail(email);
+            if (existingByEmail) {
+                res.status(400).json({ error: "משתמש עם אימייל זה כבר קיים במערכת" });
+                return;
+            }
+
+            // בדיקה אם המשתמש כבר קיים לפי טלפון
+            if (phone) {
+                const existingByPhone = await this.userRepo.findByPhone(phone);
+                if (existingByPhone) {
+                    res.status(400).json({ error: "משתמש עם מספר טלפון זה כבר קיים במערכת" });
+                    return;
+                }
+            }
             
             // הצפנת סיסמה (ברירת מחדל אם לא סופקה)
             const bcrypt = await import('bcrypt');

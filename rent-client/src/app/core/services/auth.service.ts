@@ -42,6 +42,7 @@ export class AuthService {
           localStorage.setItem('token', res.token);
           localStorage.setItem('user', JSON.stringify(res.user));
           this.currentUserSubject.next(res.user);
+          console.log('Auth state updated after register');
         }
       })
     );

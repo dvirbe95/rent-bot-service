@@ -113,7 +113,30 @@
   gap: 12px;
   margin-top: 24px;
 
-  button { flex: 1; }
+  .main-actions {
+    flex: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+
+    button { width: 100%; }
+
+    .demo-link {
+      font-size: 0.8rem;
+      color: #666;
+      text-decoration: underline;
+      padding: 0;
+      min-width: auto;
+      height: auto;
+      line-height: 1.5;
+      text-align: center;
+      
+      &:hover {
+        color: #3f51b5;
+      }
+    }
+  }
 }
 
 .error-text {

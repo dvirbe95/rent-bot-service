@@ -22,10 +22,10 @@
           </mat-form-field>
 
           <mat-form-field appearance="outline" class="full-width">
-            <mat-label>טלפון (נייד)</mat-label>
-            <input matInput formControlName="phone" placeholder="0501234567">
+            <mat-label>טלפון (כולל קידומת מדינה)</mat-label>
+            <input matInput formControlName="phone" placeholder="+972501234567">
             <mat-error *ngIf="registerForm.get('phone')?.hasError('required')">חובה להזין טלפון</mat-error>
-            <mat-error *ngIf="registerForm.get('phone')?.hasError('pattern')">מספר טלפון לא תקין</mat-error>
+            <mat-error *ngIf="registerForm.get('phone')?.hasError('pattern')">יש להזין מספר בפורמט בינלאומי (למשל 972501234567+)</mat-error>
           </mat-form-field>
 
           <mat-form-field appearance="outline" class="full-width">
@@ -98,11 +98,16 @@
 
           <div class="btn-group">
             <button mat-button type="button" (click)="step = 'details'">חזור</button>
-            <button mat-raised-button color="primary" (click)="onSubmit()" 
-                    [disabled]="loading || paymentForm.invalid">
-              <span *ngIf="!loading">שלם והשלם הרשמה</span>
-              <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
-            </button>
+            <div class="main-actions">
+              <button mat-raised-button color="primary" (click)="onSubmit()" 
+                      [disabled]="loading || paymentForm.invalid">
+                <span *ngIf="!loading">שלם והשלם הרשמה</span>
+                <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
+              </button>
+              <button mat-button type="button" class="demo-link" (click)="simulatePayment()" *ngIf="!hasRealStripe">
+                🚀 סימולציית תשלום (Demo)
+              </button>
+            </div>
           </div>
         </form>
       </div>

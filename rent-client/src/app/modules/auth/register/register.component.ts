@@ -40,6 +40,7 @@ export class RegisterComponent implements OnInit {
   errorMessage: string = '';
   loading: boolean = false;
   step: 'details' | 'payment' = 'details';
+  hasRealStripe = false;
 
   roles = [
     { value: 'AGENT', label: 'מתווך נדל"ן (מקצועי)' },
@@ -55,10 +56,11 @@ export class RegisterComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.hasRealStripe = false; // ברירת מחדל למצב דמו עד שיוגדר מפתח
     this.registerForm = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(2)]],
       email: ['', [Validators.required, Validators.email]],
-      phone: ['', [Validators.required, Validators.pattern(/^[0-9]{9,10}$/)]],
+      phone: ['', [Validators.required, Validators.pattern(/^\+[1-9][0-9]{7,14}$/)]],
       password: ['', [Validators.required, Validators.minLength(6)]],
       role: ['AGENT', [Validators.required]]
     });
@@ -76,24 +78,63 @@ export class RegisterComponent implements OnInit {
     }
   }
 
+  simulatePayment() {
+    this.loading = true;
+    this.errorMessage = '';
+    
+    // מילוי נתוני דמו
+    this.paymentForm.patchValue({
+      cardNumber: '4242424242424242',
+      expiry: '12/28',
+      cvv: '123'
+    });
+
+    // הרשמה ישירה ללא בדיקת Stripe אמיתית
+    setTimeout(() => {
+      this.authService.register(this.registerForm.value).subscribe({
+        next: (res) => {
+          console.log('Registration successful, navigating to dashboard...');
+          // הוספת השהיה קטנה מאוד כדי לוודא ש-LocalStorage סונכרן וה-State התעדכן
+          setTimeout(() => {
+            this.router.navigate(['/dashboard']);
+          }, 100);
+        },
+        error: (err) => {
+          this.loading = false;
+          this.errorMessage = err.error?.error || 'חלה שגיאה בתהליך ההרשמה.';
+        }
+      });
+    }, 1500);
+  }
+
   onSubmit() {
     if (this.registerForm.valid && this.paymentForm.valid) {
       this.loading = true;
       this.errorMessage = '';
       
-      // 1. קודם יוצרים PaymentIntent בשרת (Stripe)
+      const isTestCard = this.paymentForm.get('cardNumber')?.value === '4242424242424242';
+
+      // 1. קודם יוצרים PaymentIntent בשרת (Stripe או Mock)
       this.paymentService.createPaymentIntent(20).subscribe({
         next: (res) => {
-          // 2. לאחר הצלחת ה-Intent (בסימולציה שלנו), נשלים את ההרשמה
-          this.authService.register(this.registerForm.value).subscribe({
-            next: (res) => {
-              this.router.navigate(['/dashboard']);
-            },
-            error: (err) => {
-              this.loading = false;
-              this.errorMessage = err.error?.error || 'חלה שגיאה בתהליך ההרשמה.';
-            }
-          });
+          console.log('Payment Intent Created:', res.clientSecret);
+          
+          // סימולציה של הצלחת תשלום (אם זה כרטיס הבדיקה של Stripe או שאנחנו ב-Mock)
+          setTimeout(() => {
+            // 2. לאחר הצלחת ה-Intent, נשלים את ההרשמה
+            this.authService.register(this.registerForm.value).subscribe({
+              next: (res) => {
+                console.log('Payment & Registration successful');
+                setTimeout(() => {
+                  this.router.navigate(['/dashboard']);
+                }, 100);
+              },
+              error: (err) => {
+                this.loading = false;
+                this.errorMessage = err.error?.error || 'חלה שגיאה בתהליך ההרשמה.';
+              }
+            });
+          }, 1500);
         },
         error: (err) => {
           this.loading = false;

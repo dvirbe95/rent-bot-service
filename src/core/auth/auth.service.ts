@@ -9,10 +9,18 @@ export class AuthService {
 
     // הרשמה דרך האפליקציה (מתווך/משכיר)
     async register(userData: any) {
-        // בדיקה אם המשתמש כבר קיים
-        const existingUser = await this.userRepo.findByEmail(userData.email);
-        if (existingUser) {
+        // 1. בדיקה אם המשתמש כבר קיים לפי אימייל
+        const existingByEmail = await this.userRepo.findByEmail(userData.email);
+        if (existingByEmail) {
             throw new Error("משתמש עם אימייל זה כבר קיים במערכת");
+        }
+
+        // 2. בדיקה אם המשתמש כבר קיים לפי טלפון
+        if (userData.phone) {
+            const existingByPhone = await this.userRepo.findByPhone(userData.phone);
+            if (existingByPhone) {
+                throw new Error("משתמש עם מספר טלפון זה כבר קיים במערכת");
+            }
         }
 
         // הצפנת סיסמה לפני שמירה
