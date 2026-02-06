@@ -3,7 +3,9 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
 import { LeadListComponent } from './lead-list/lead-list.component';
 import { LeadDetailComponent } from './lead-detail/lead-detail.component';
+import { KanbanBoardComponent } from './kanban-board/kanban-board.component';
 import { ReactiveFormsModule } from '@angular/forms';
+import { DragDropModule } from '@angular/cdk/drag-drop';
 
 // Material
 import { MatTableModule } from '@angular/material/table';
@@ -17,6 +19,9 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatExpansionModule } from '@angular/material/expansion';
 
 const routes: Routes = [
   { path: '', component: LeadListComponent },
@@ -26,11 +31,13 @@ const routes: Routes = [
 @NgModule({
   declarations: [
     LeadListComponent,
-    LeadDetailComponent
+    LeadDetailComponent,
+    KanbanBoardComponent
   ],
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    DragDropModule,
     RouterModule.forChild(routes),
     MatTableModule,
     MatButtonModule,
@@ -42,7 +49,10 @@ const routes: Routes = [
     MatInputModule,
     MatProgressSpinnerModule,
     MatSelectModule,
-    MatTooltipModule
+    MatTooltipModule,
+    MatSnackBarModule,
+    MatButtonToggleModule,
+    MatExpansionModule
   ]
 })
 export class ClientLeadsModule { }

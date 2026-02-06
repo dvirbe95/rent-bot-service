@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export interface Apartment {
   id: string;
@@ -100,7 +101,7 @@ export interface ApartmentFilters {
   providedIn: 'root'
 })
 export class ApartmentService {
-  private apiUrl = 'https://rent-bot-service-cncl.onrender.com/api/apartments';
+  private apiUrl = `${environment.apiUrl}/apartments`;
 
   constructor(private http: HttpClient) {}
 

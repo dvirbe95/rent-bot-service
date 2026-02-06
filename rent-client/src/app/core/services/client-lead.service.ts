@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export interface ClientLead {
   id: string;
@@ -43,7 +44,7 @@ export interface LeadFilters {
   providedIn: 'root'
 })
 export class ClientLeadService {
-  private apiUrl = 'https://rent-bot-service-cncl.onrender.com/api/client-leads';
+  private apiUrl = `${environment.apiUrl}/client-leads`;
 
   constructor(private http: HttpClient) {}
 

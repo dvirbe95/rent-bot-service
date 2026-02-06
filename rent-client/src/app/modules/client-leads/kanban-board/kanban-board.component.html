@@ -1,0 +1,54 @@
+<div class="kanban-container">
+  <div *ngIf="loading" class="loading-shade">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <div class="kanban-board" cdkDropListGroup>
+    <div class="kanban-column" *ngFor="let column of columns">
+      <div class="column-header">
+        <h2>{{ column.title }}</h2>
+        <span class="count">{{ column.leads.length }}</span>
+      </div>
+
+      <div
+        [id]="column.id"
+        cdkDropList
+        [cdkDropListData]="column.leads"
+        class="kanban-list"
+        (cdkDropListDropped)="drop($event)"
+        [cdkDropListConnectedTo]="getConnectedTo()">
+        
+        <div class="kanban-card" *ngFor="let lead of column.leads" cdkDrag [cdkDragData]="lead">
+          <mat-card>
+            <mat-card-header>
+              <div mat-card-avatar class="lead-avatar">
+                <mat-icon>person</mat-icon>
+              </div>
+              <mat-card-title>{{ lead.tenantName || 'ללא שם' }}</mat-card-title>
+              <mat-card-subtitle>{{ lead.tenantPhone || 'אין טלפון' }}</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="apartment-info" *ngIf="lead.apartment">
+                <mat-icon>home</mat-icon>
+                <a [routerLink]="['/p', lead.apartment.id]" class="apt-link" target="_blank">
+                  {{ lead.apartment.city }}, {{ lead.apartment.address || 'לא צוינה כתובת' }}
+                  <mat-icon class="external-icon">open_in_new</mat-icon>
+                </a>
+              </div>
+              <div class="last-msg">
+                <small>פעילות אחרונה: {{ lead.lastMessageAt | date:'short' }}</small>
+              </div>
+            </mat-card-content>
+            <mat-card-actions>
+              <button mat-button color="primary" [routerLink]="['/client-leads', lead.id]">
+                <mat-icon>chat</mat-icon> צ'אט
+              </button>
+            </mat-card-actions>
+          </mat-card>
+          
+          <div class="card-placeholder" *cdkDragPlaceholder></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export interface Meeting {
   id: string;
@@ -16,7 +17,7 @@ export interface Meeting {
   providedIn: 'root'
 })
 export class MeetingService {
-  private apiUrl = 'https://rent-bot-service-cncl.onrender.com/api/meetings';
+  private apiUrl = `${environment.apiUrl}/meetings`;
 
   constructor(private http: HttpClient) { }
 

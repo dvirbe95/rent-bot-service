@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export interface Post {
   id: string;
@@ -28,7 +29,7 @@ export interface PublishPostDto {
   providedIn: 'root'
 })
 export class PostService {
-  private apiUrl = 'https://rent-bot-service-cncl.onrender.com0/api/posts';
+  private apiUrl = `${environment.apiUrl}/posts`;
 
   constructor(private http: HttpClient) {}
 
